@@ -1,0 +1,14 @@
+cff-version: "1.2.0"
+message: "If you cite a particular diagnostic example, include its file path and commit permalink."
+title: "PyTorch Error Fixes"
+type: software
+authors:
+  - name: "Debug Everything"
+    website: "https://github.com/debug-everything-tools"
+repository-code: "https://github.com/debug-everything-tools/pytorch-error-fixes"
+abstract: "Independent PyTorch troubleshooting notes and executable checks for import resolution, NumPy array layout and linear layer input dimensions."
+keywords:
+  - pytorch
+  - debugging
+  - numpy
+  - troubleshooting

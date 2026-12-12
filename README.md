@@ -1,38 +1,48 @@
-# Debug Everything · PyTorch Error Fixes
+# PyTorch Error Fixes
 
-PyTorch 编程排错案例与配套工具：从报错定位到修复验证。
+**从一条报错，找到下一步该检查的值。**
 
-本仓库正在初始化。案例代码、安装包和验证结果将在完成检查后逐步加入。
+Independent PyTorch troubleshooting guides with runnable checks and expected results.
 
-## 项目内容
+[案例导航](#按报错查找) · [运行示例](#运行示例) · [验证记录](docs/verification.md) · [引用与复现](docs/citing.md) · [反馈问题](https://github.com/debug-everything-tools/pytorch-error-fixes/issues)
 
-每个案例围绕一个具体报错，整理适用场景、原因分析、可运行代码和验证方法。
+## 按报错查找
 
-- **诊断工具**：收集解释器、依赖来源、张量属性和运行环境等信息。
-- **修复与适配**：在明确条件下处理数据布局、模型接口和权重加载等问题。
-- **验证代码**：检查结果、边界条件与原有行为，说明实际测试过的环境。
+| 报错关键词 | 先检查什么 | 可运行示例 |
+|---|---|---|
+| [`NameError: name '_C' is not defined`](docs/cases/torch-origin.md) | Notebook 和终端找到的 Python、torch 路径是否一致 | [torch_origin.py](examples/torch_origin.py) |
+| [`strides of a given numpy array are negative`](docs/cases/negative-strides.md) | 翻转后的数组是否沿负方向读取内存 | [negative_strides.py](examples/negative_strides.py) |
+| [`mat1 and mat2 shapes cannot be multiplied`](docs/cases/linear-width.md) | 每个样本展平后的特征数与 `in_features` 是否相等 | [linear_width.py](examples/linear_width.py) |
 
-## 从哪里开始
+## 运行示例
 
-- [案例编写模板](docs/case-template.md)
-- [配套组件说明](packages/README.md)
+在项目根目录运行。第一个脚本只使用 Python 标准库，即使 `import torch` 失败也可以检查路径。
 
-具体安装命令、依赖版本和使用方式将随各案例提供。当前还没有发布可安装版本。
+```bash
+python examples/torch_origin.py
+```
 
-## 案例组织方式
+环境中已有 NumPy 和 PyTorch 时，可以运行下面两个 CPU 示例。它们在内存中构造数据，无需下载模型或训练集。
 
-每个案例记录：
+```bash
+python examples/negative_strides.py
+python examples/linear_width.py
+```
 
-1. 完整报错和原始问题来源。
-2. 当前处理的故障分支，以及用于确认分支的检查。
-3. 原生解决方法与配套实现。
-4. 配套实现的输入、输出、使用条件与代价。
-5. 可复核的验证步骤和测试结果。
+以 Linear 为例，`(32x119072 and 800x300)` 的冲突出在 119072 和 800。将 batch 从 32 改成 1，冲突仍然存在。下面是示例选择 5×5 自适应池化后的输出。
 
-配套工具承担各自明确的职责。诊断报告用于选择修复路径；转换或适配代码用于处理已经确认的接口问题。
+```text
+batch=32  raw=119072  pooled=800  output=(32, 300)
+batch=1  raw=119072  pooled=800  output=(1, 300)
+```
 
-## 项目主页
+池化会改变空间信息。需要保留每个位置时，请先读[两种方案的取舍](docs/cases/linear-width.md)。
 
-[Debug Everything](https://github.com/debug-everything-tools)
+## 查源码与引用
 
-Debug Everything 是独立开源项目，与 PyTorch 官方团队无隶属关系。
+- **文章配套代码**　[源码目录](packages/README.md)列出本文示例与作者个人仓库里对应实现的关系，以及固定版本链接。
+- **复现实验**　[验证记录](docs/verification.md)注明测试环境、检查项和未覆盖的情况。
+- **引用案例**　引用具体判断时附上[案例页、文件路径和提交版本](docs/citing.md)。项目引用信息见 [CITATION.cff](CITATION.cff)。
+- **提交新案例**　可按[案例模板](docs/case-template.md)整理最小输入、预期结果和适用条件。
+
+[Debug Everything](https://github.com/debug-everything-tools) 独立维护本项目，与 PyTorch 官方团队无隶属关系。
