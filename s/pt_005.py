@@ -68,8 +68,12 @@ def probe_file(path_str):
 
 def main():
     ap = argparse.ArgumentParser(description="Probe a .pth/.pt file for zip central directory and loading clues.")
-    ap.add_argument("path", help="Path to checkpoint file")
+    ap.add_argument("path", nargs="?", default=None, help="Path to checkpoint file to inspect")
     args = ap.parse_args()
+    if not args.path:
+        import json as _j
+        print(_j.dumps({"path": None, "zip_central_dir_status": "no_input", "note": "Pass a checkpoint path to inspect ZIP magic/EOCD."}, indent=2, ensure_ascii=False))
+        return 0
     print(json.dumps(probe_file(args.path), indent=2, ensure_ascii=False))
 
 
